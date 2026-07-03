@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix Love Project - El Jardín Infinito</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Caveat:wght@600&family=Playfair+Display:ital,wght=0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ESTILOS GENERALES Y RESET --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+            background-color: black;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .oculto {
+            display: none !important;
+        }
+
+        .btn-volver {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 10;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+        }
+        .btn-volver:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        /* --- PANTALLA 1: MATRIX INICIAL --- */
+        #pantalla-matrix {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        #matrixCanvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        .contenedor-botones {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 90%;
+        }
+        .btn-acceder {
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #FF0000;
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #FF0000;
+            border-radius: 5px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            transition: all 0.2s ease;
+        }
+        .btn-acceder:hover {
+            background: #FF0000;
+            color: #000000;
+            box-shadow: 0 0 20px #FF0000;
+        }
+
+        /* --- PANTALLA 2: FLOR DE LOTO CÓSMICA --- */
+        #pantalla-flor {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #140727 0%, #030107 100%);
+            position: relative;
+        }
+        #florCanvas, #fondoCanvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        #fondoCanvas { z-index: 1; }
+        #florCanvas { z-index: 2; }
+        
+        .mensaje-flor {
+            position: absolute;
+            bottom: 12%;
+            width: 90%;
+            left: 5%;
+            text-align: center;
+            font-size: 26px;
+            font-weight: bold;
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            text-shadow: 0 0 10px #ff79c6;
+            z-index: 5;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        /* --- PANTALLA 3: LA CARTA --- */
+        #pantalla-carta {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #1a0022 0%, #05000b 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .carta {
+            background: #0d0014;
+            max-width: 600px;
+            width: 85%;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px #00ffff;
+            border: 2px solid #00ffff;
+            text-align: left;
+            box-sizing: border-box;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .carta h1 {
+            font-family: 'Courier New', Courier, monospace;
+            color: #00ffff;
+            font-size: 26px;
+            margin-top: 0;
+            text-shadow: 0 0 10px #00ffff;
+        }
+        .carta p {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #ffffff;
+            text-shadow: 0 0 5px #ffffff;
+            white-space: pre-line;
+            margin: 0;
+        }
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background-color: #00ffff;
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: parpadeo 0.7s infinite;
+        }
+        @keyframes parpadeo {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+        .firma {
+            font-family: 'Courier New', Courier, monospace;
+            text-align: right;
+            margin-top: 20px;
+            color: #ff007f;
+            font-size: 18px;
+            text-shadow: 0 0 10px #ff007f;
+            display: none;
+        }
+
+        /* --- PANTALLA 4: UNIVERSO COMPLETO --- */
+        #pantalla-universo {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle at center, #060112 0%, #000000 100%);
+        }
+        #universoCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .mensaje-universo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            pointer-events: none;
+            z-index: 3;
+            font-family: 'Dancing Script', cursive;
+            font-size: 30px;
+            text-shadow: 0 0 15px #e040fb;
+            width: 85%;
+        }
+
+        /* --- PANTALLA 5: POEMAS --- */
+        #pantalla-poemas {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f021a 0%, #030008 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .contenedor-poemas {
+            width: 85%;
+            max-width: 650px;
+            max-height: 75vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 2;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 105, 180, 0.2);
+        }
+        .poema-bloque {
+            margin-bottom: 35px;
+            text-align: center;
+        }
+        .poema-bloque h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #ff69b4;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .poema-bloque p {
+            font-family: 'Caveat', cursive;
+            color: #ffffff;
+            font-size: 20px;
+            line-height: 1.4;
+            margin: 0;
+            white-space: pre-line;
+        }
+
+        /* --- PANTALLA 6: JARDÍN ALOCADO MULTIFLORAL --- */
+        #pantalla-jardin {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: linear-gradient(to bottom, #05010d 0%, #010003 100%);
+        }
+        #jardinCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- PANTALLA 7: CARTA DEFINIDA Y ELEGANTE --- */
+        #pantalla-carta-definida {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, #13091a 0%, #050208 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .carta-definida-contenedor {
+            background: rgba(18, 10, 26, 0.85);
+            max-width: 650px;
+            width: 85%;
+            padding: 30px;
+            border-radius: 16px;
+            border: 2px solid #ffd700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.25);
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .carta-definida-contenedor h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: #ffd700;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+        .carta-definida-contenedor p {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #f5f0ea;
+            text-align: justify;
+            margin: 0;
+            white-space: pre-line;
+        }
+        .carta-definida-contenedor .firma-elegante {
+            font-family: 'Dancing Script', cursive;
+            font-size: 26px;
+            color: #ffd700;
+            text-align: right;
+            margin-top: 25px;
+            display: none;
+        }
+        .cursor-oro {
+            background-color: #ffd700;
+        }
+
+        /* --- PANTALLA 8: LA LUNA Y EL UNIVERSO EN MOVIMIENTO --- */
+        #pantalla-luna {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #0d1527 0%, #02040a 100%);
+        }
+        #lunaCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .mensaje-luna {
+            position: absolute;
+            bottom: 12%;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ffffff;
+            text-align: center;
+            pointer-events: none;
+            z-index: 5;
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8), 0 0 30px rgba(0, 191, 255, 0.5);
+            width: 85%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-matrix">
+        <div class="contenedor-botones">
+            <button class="btn-acceder" onclick="mostrarFlor()">0</button>
+            <button class="btn-acceder" onclick="mostrarCarta()">1</button>
+            <button class="btn-acceder" onclick="mostrarUniverso()">2</button>
+            <button class="btn-acceder" onclick="mostrarPoemas()">3</button>
+            <button class="btn-acceder" onclick="mostrarJardin()">4</button>
+            <button class="btn-acceder" onclick="mostrarCartaDefinida()">5</button>
+            <button class="btn-acceder" onclick="mostrarLuna()">6</button>
+        </div>
+        <canvas id="matrixCanvas"></canvas>
+    </div>
+
+    <div id="pantalla-flor" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div id="msgFlor" class="mensaje-flor">Me agradas mucho ♥</div>
+        <canvas id="fondoCanvas"></canvas>
+        <canvas id="florCanvas"></canvas>
+    </div>
+
+    <div id="pantalla-carta" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div class="carta">
+            <h1>Para ti...</h1>
+            <p><span id="textoCartaEfecto"></span><span id="cursorCarta" class="cursor"></span></p>
+            <div id="firmaCarta" class="firma">Con cariño  ♥</div>
+        </div>
+    </div>
+
+    <div id="pantalla-universo" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div class="mensaje-universo">para que ver las estrellas si puedo ver una luna como tu... ♥</div>
+        <canvas id="universoCanvas"></canvas>
+    </div>
+
+    <div id="pantalla-poemas" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div class="contenedor-poemas">
+            <div class="poema-bloque">
+                <h2> Estrellas en tu mirar</h2>
+                <p>En el cielo hay mil estrellas
+que brillan con gran fulgor,
+pero ninguna es tan bella
+como los ojos de mi amor.</p>
+            </div>
+            <div class="poema-bloque">
+                <h2> El Código del Alma</h2>
+                <p>Entre líneas de mil pantallas
+y secretos que guarda el mar,
+no existen nunca murallas
+que me impidan en ti pensar.</p>
+            </div>
+            <div class="poema-bloque">
+                <h2> Un Dulce Deseo</h2>
+                <p>Quisiera ser el viento suave
+que roce tu rostro al caminar,
+y ser la música que sabes
+que nadie podrá olvidar.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="pantalla-jardin" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <canvas id="jardinCanvas"></canvas>
+    </div>
+
+    <div id="pantalla-carta-definida" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div class="carta-definida-contenedor">
+            <h1>Sinfonía para ti</h1>
+            <p><span id="textoCartaDefinida"></span><span id="cursorCartaDefinida" class="cursor cursor-oro"></span></p>
+            <div id="firmaCartaDefinida" class="firma-elegante">anonimo </div>
+        </div>
+    </div>
+
+    <div id="pantalla-luna" class="oculto">
+        <button class="btn-volver" onclick="volverAlMenu()">← Volver</button>
+        <div class="mensaje-luna">Tú eres una unica luna en este infinito universo... ♥</div>
+        <canvas id="lunaCanvas"></canvas>
+    </div>
+
+    <script>
+        // --- DETECTOR MÓVIL ---
+        const esMovil = window.innerWidth < 768;
+
+        // --- CONTROL DE ID DE ANIMACIONES ---
+        let matrixAnimId, florAnimacionId, universoAnimacionId, jardinAnimacionId, lunaAnimacionId;
+        let fondoIntervalId;
+        let timerCarta, timerCartaDefinida;
+
+        function ocultarTodasLasPantallas() {
+            document.getElementById('pantalla-matrix').classList.add('oculto');
+            document.getElementById('pantalla-flor').classList.add('oculto');
+            document.getElementById('pantalla-carta').classList.add('oculto');
+            document.getElementById('pantalla-universo').classList.add('oculto');
+            document.getElementById('pantalla-poemas').classList.add('oculto');
+            document.getElementById('pantalla-jardin').classList.add('oculto');
+            document.getElementById('pantalla-carta-definida').classList.add('oculto');
+            document.getElementById('pantalla-luna').classList.add('oculto');
+
+            cancelAnimationFrame(matrixAnimId);
+            cancelAnimationFrame(florAnimacionId);
+            cancelAnimationFrame(universoAnimacionId);
+            cancelAnimationFrame(jardinAnimacionId);
+            cancelAnimationFrame(lunaAnimacionId);
+            clearInterval(fondoIntervalId);
+            clearTimeout(timerCarta);
+            clearTimeout(timerCartaDefinida);
+        }
+
+        function volverAlMenu() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-matrix').classList.remove('oculto');
+            ajustarMatrixCanvas();
+            loopMatrix();
+        }
+
+        function mostrarFlor() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-flor').classList.remove('oculto');
+            
+            florCanvas.width = window.innerWidth;
+            florCanvas.height = window.innerHeight;
+            fondoCanvas.width = window.innerWidth;
+            fondoCanvas.height = window.innerHeight;
+
+            petaloActual = 0;
+            tPetalo = 0;
+            capaActual = 0;
+            document.getElementById('msgFlor').style.opacity = "0";
+            
+            fondoIntervalId = setInterval(animarEstrellasFondo, 60);
+            animarLotoPasoAPaso();
+        }
+
+        function mostrarCarta() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-carta').classList.remove('oculto');
+            document.getElementById("textoCartaEfecto").textContent = "";
+            document.getElementById("cursorCarta").style.display = "inline-block";
+            document.getElementById("firmaCarta").style.display = "none";
+            indexLetra = 0;
+            escribirCarta();
+        }
+
+        function mostrarUniverso() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-universo').classList.remove('oculto');
+            universoCanvas.width = window.innerWidth;
+            universoCanvas.height = window.innerHeight;
+            generarUniverso();
+            animarUniverso();
+        }
+
+        function mostrarPoemas() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-poemas').classList.remove('oculto');
+        }
+
+        function mostrarJardin() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-jardin').classList.remove('oculto');
+            jardinCanvas.width = window.innerWidth;
+            jardinCanvas.height = window.innerHeight;
+            initJardin();
+            animarJardin();
+        }
+
+        function mostrarCartaDefinida() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-carta-definida').classList.remove('oculto');
+            document.getElementById("textoCartaDefinida").textContent = "";
+            document.getElementById("cursorCartaDefinida").style.display = "inline-block";
+            document.getElementById("firmaCartaDefinida").style.display = "none";
+            indexLetraDefinida = 0;
+            escribirCartaDefinida();
+        }
+
+        function mostrarLuna() {
+            ocultarTodasLasPantallas();
+            document.getElementById('pantalla-luna').classList.remove('oculto');
+            lunaCanvas.width = window.innerWidth;
+            lunaCanvas.height = window.innerHeight;
+            generarElementosLuna();
+            animarLuna();
+        }
+
+        // --- 1. LÓGICA MATRIX OPTIMIZADA ---
+        const matrixCanvas = document.getElementById('matrixCanvas');
+        const mCtx = matrixCanvas.getContext('2d');
+        
+        function ajustarMatrixCanvas() {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+        }
+        ajustarMatrixCanvas();
+
+        const caracteres = " I LOVE YOU ♥ ";
+        const fontSize = 15;
+        let columnas = matrixCanvas.width / fontSize;
+        let posicionesY = [];
+        for (let x = 0; x < columnas; x++) posicionesY[x] = Math.random() * -100;
+
+        let uTiempoMatrix = 0;
+        function loopMatrix(tiempo) {
+            matrixAnimId = requestAnimationFrame(loopMatrix);
+            if (tiempo - uTiempoMatrix < 35) return;
+            uTiempoMatrix = tiempo;
+
+            mCtx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+            mCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            mCtx.font = fontSize + 'px monospace';
+            
+            for (let i = 0; i < posicionesY.length; i++) {
+                const texto = caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+                const x = i * fontSize;
+                const y = posicionesY[i] * fontSize;
+                mCtx.fillStyle = (texto === "♥" || Math.random() > 0.98) ? '#FFFFFF' : '#FF0000';
+                mCtx.fillText(texto, x, y);
+                if (y > matrixCanvas.height && Math.random() > 0.975) posicionesY[i] = 0;
+                posicionesY[i]++;
+            }
+        }
+        loopMatrix(0);
+
+        // --- 2. LÓGICA FLOR DE LOTO ---
+        const florCanvas = document.getElementById('florCanvas');
+        const fCtx = florCanvas.getContext('2d');
+        const fondoCanvas = document.getElementById('fondoCanvas');
+        const bgCtx = fondoCanvas.getContext('2d');
+        
+        let petaloActual = 0;
+        let tPetalo = 0; 
+        let capaActual = 0; 
+
+        const estrellas = [];
+        const maxEstrellas = esMovil ? 35 : 70;
+        for (let i = 0; i < maxEstrellas; i++) {
+            estrellas.push({ x: Math.random(), y: Math.random(), tamano: Math.random() * 1.8, brillo: Math.random() });
+        }
+
+        function animarEstrellasFondo() {
+            bgCtx.fillStyle = '#05020a';
+            bgCtx.fillRect(0, 0, fondoCanvas.width, fondoCanvas.height);
+            for (let e of estrellas) {
+                bgCtx.fillStyle = `rgba(255, 255, 255, ${Math.sin(Date.now() * 0.002 + e.brillo * 10) * 0.4 + 0.6})`;
+                bgCtx.beginPath();
+                bgCtx.arc(e.x * fondoCanvas.width, e.y * fondoCanvas.height, e.tamano, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+        }
+
+        function dibujarUnPetaloReal(cx, cy, longitud, angulo) {
+            fCtx.save();
+            fCtx.translate(cx, cy);
+            fCtx.rotate(angulo);
+            
+            fCtx.beginPath();
+            fCtx.moveTo(0, 0);
+            fCtx.bezierCurveTo(-longitud/2, -longitud/3, -longitud/2.2, -longitud*0.85, 0, -longitud);
+            fCtx.bezierCurveTo(longitud/2.2, -longitud*0.85, longitud/2, -longitud/3, 0, 0);
+            
+            let gradiente = fCtx.createLinearGradient(0, 0, 0, -longitud);
+            gradiente.addColorStop(0, '#7a0043');
+            gradiente.addColorStop(0.3, '#ff007f');
+            gradiente.addColorStop(0.8, '#ff99cc');
+            gradiente.addColorStop(1, '#ffffff');
+            
+            fCtx.fillStyle = gradiente;
+            fCtx.shadowBlur = esMovil ? 3 : 8;
+            fCtx.shadowColor = '#ff007f';
+            fCtx.fill();
+            fCtx.restore();
+        }
+
+        function animarLotoPasoAPaso() {
+            let cx = florCanvas.width / 2;
+            let cy = florCanvas.height / 2;
+            let tamañoMax = Math.min(florCanvas.width, florCanvas.height) * (esMovil ? 0.35 : 0.28);
+
+            let especificacionesCapas = [
+                { cantidad: esMovil ? 12 : 15, tamaño: tamañoMax },
+                { cantidad: esMovil ? 8 : 9, tamaño: tamañoMax * 0.8 },
+                { cantidad: 6, tamaño: tamañoMax * 0.55 }
+            ];
+
+            let capa = especificacionesCapas[capaActual];
+            let anguloSeparacion = (Math.PI * 2) / capa.cantidad;
+            let desfase = (capaActual * Math.PI) / 8;
+            let anguloPetalo = (petaloActual * anguloSeparacion) + desfase;
+
+            fCtx.clearRect(0, 0, florCanvas.width, florCanvas.height);
+            
+            let capaDibujada = 0;
+            while(capaDibujada <= capaActual) {
+                let cInfo = especificacionesCapas[capaDibujada];
+                let maxPetalos = (capaDibujada === capaActual) ? petaloActual : cInfo.cantidad;
+                let desfaseCapa = (capaDibujada * Math.PI) / 8;
+                
+                for(let p = 0; p < maxPetalos; p++) {
+                    let ang = (p * ((Math.PI * 2) / cInfo.cantidad)) + desfaseCapa;
+                    dibujarUnPetaloReal(cx, cy, cInfo.tamaño, ang);
+                }
+                capaDibujada++;
+            }
+
+            dibujarUnPetaloReal(cx, cy, capa.tamaño * tPetalo, anguloPetalo);
+            tPetalo += 0.08;
+
+            if (tPetalo >= 1) {
+                tPetalo = 0;
+                petaloActual++;
+                if (petaloActual >= capa.cantidad) {
+                    petaloActual = 0;
+                    capaActual++;
+                }
+            }
+
+            if (capaActual < especificacionesCapas.length) {
+                florAnimacionId = requestAnimationFrame(animarLotoPasoAPaso);
+            } else {
+                fCtx.fillStyle = '#FFE57F';
+                fCtx.shadowBlur = esMovil ? 6 : 15;
+                fCtx.shadowColor = '#FFD700';
+                fCtx.beginPath();
+                fCtx.arc(cx, cy, tamañoMax * 0.12, 0, Math.PI * 2);
+                fCtx.fill();
+                document.getElementById('msgFlor').style.opacity = "1";
+            }
+        }
+
+        // --- 3. EFECTO MÁQUINA DE ESCRIBIR PARA LA CARTA ---
+        const mensajeCarta = "A veces me cuesta un poco decir las cosas directamente, por eso preferí dejar que este código hablara por mí. \n\nQuiero que sepas todo lo que provocas en mí. Tu personalidad, tu sonrisa y tu forma de ser hacen que mis días sean completamente diferentes. A veces enojada, feliz, divertida, extrovertida, callada o simpática me atraes demasiado y me encantaría conocerte más.";
+        let indexLetra = 0;
+
+        function escribirCarta() {
+            if (indexLetra < mensajeCarta.length) {
+                document.getElementById("textoCartaEfecto").textContent += mensajeCarta.charAt(indexLetra);
+                indexLetra++;
+                timerCarta = setTimeout(escribirCarta, esMovil ? 35 : 45);
+            } else {
+                document.getElementById("cursorCarta").style.display = "none";
+                document.getElementById("firmaCarta").style.display = "block";
+            }
+        }
+
+        // --- 4. LÓGICA: UNIVERSO COMPLETO ---
+        const universoCanvas = document.getElementById('universoCanvas');
+        const uCtx = universoCanvas.getContext('2d');
+        const megaUniversoEstrellas = [];
+
+        function generarUniverso() {
+            megaUniversoEstrellas.length = 0;
+            const cantEstrellasUniverso = esMovil ? 150 : 350;
+            for (let i = 0; i < cantEstrellasUniverso; i++) {
+                megaUniversoEstrellas.push({
+                    x: Math.random() * universoCanvas.width,
+                    y: Math.random() * universoCanvas.height,
+                    radio: Math.random() * 1.3 + 0.2,
+                    brillo: Math.random(),
+                    velocidadBrillo: Math.random() * 0.02 + 0.005,
+                    vx: (Math.random() - 0.5) * 0.15,
+                    vy: (Math.random() - 0.5) * 0.15
+                });
+            }
+        }
+
+        function animarUniverso() {
+            universoAnimacionId = requestAnimationFrame(animarUniverso);
+            uCtx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+            uCtx.fillRect(0, 0, universoCanvas.width, universoCanvas.height);
+
+            for (let estrella of megaUniversoEstrellas) {
+                estrella.brillo += estrella.velocidadBrillo;
+                if (estrella.brillo > 1 || estrella.brillo < 0.2) {
+                    estrella.velocidadBrillo = -estrella.velocidadBrillo;
+                }
+                estrella.x += estrella.vx;
+                estrella.y += estrella.vy;
+
+                if (estrella.x < 0) estrella.x = universoCanvas.width;
+                if (estrella.x > universoCanvas.width) estrella.x = 0;
+                if (estrella.y < 0) estrella.y = universoCanvas.height;
+                if (estrella.y > universoCanvas.height) estrella.y = 0;
+
+                uCtx.beginPath();
+                uCtx.arc(estrella.x, estrella.y, estrella.radio, 0, Math.PI * 2);
+                uCtx.fillStyle = `rgba(255, 255, 255, ${estrella.brillo})`;
+                
+                if (!esMovil && estrella.radio > 1.1) {
+                    uCtx.shadowBlur = 6;
+                    uCtx.shadowColor = '#e040fb';
+                } else {
+                    uCtx.shadowBlur = 0;
+                }
+                uCtx.fill();
+            }
+        }
+
+        // --- 5. LÓGICA: JARDÍN COMPLETO MÁGICO ---
+        const jardinCanvas = document.getElementById('jardinCanvas');
+        const jCtx = jardinCanvas.getContext('2d');
+        const luciernagas = [];
+        const listaFloresDinamicas = [];
+
+        function initJardin() {
+            luciernagas.length = 0;
+            listaFloresDinamicas.length = 0;
+
+            const cantLuciernagas = esMovil ? 25 : 60;
+            for(let i = 0; i < cantLuciernagas; i++) {
+                luciernagas.push({
+                    x: Math.random() * jardinCanvas.width,
+                    y: Math.random() * jardinCanvas.height * 0.8,
+                    r: Math.random() * 1.8 + 1,
+                    fase: Math.random() * 100,
+                    v: Math.random() * 0.3 + 0.1
+                });
+            }
+
+            const tipos = ['rosa', 'lirio', 'comun', 'girasol_neon', 'magica_azul'];
+            const cantidadFlores = esMovil ? 20 : 45; 
+
+            for (let i = 0; i < cantidadFlores; i++) {
+                let xProporcional = (i / (cantidadFlores - 1)) * 0.92 + 0.04; 
+                let baseHeightFactor = 0.84 + Math.random() * 0.10; 
+                
+                listaFloresDinamicas.push({
+                    xProp: xProporcional,
+                    yProp: baseHeightFactor,
+                    tipo: tipos[Math.floor(Math.random() * tipos.length)],
+                    escala: esMovil ? (0.45 + Math.random() * 0.35) : (0.6 + Math.random() * 0.5),
+                    faseViento: Math.random() * Math.PI * 2,
+                    velViento: 0.02 + Math.random() * 0.02
+                });
+            }
+            listaFloresDinamicas.sort((a, b) => a.yProp - b.yProp);
+        }
+
+        function dibujarFlorEstructura(x, y, tipo, t, oscilacion) {
+            jCtx.save();
+            jCtx.translate(x, y);
+            jCtx.rotate(oscilacion * 0.06); 
+            jCtx.scale(t, t);
+            jCtx.shadowBlur = esMovil ? 4 : 10;
+
+            if (tipo === 'rosa') {
+                jCtx.shadowColor = '#ff2a6d';
+                jCtx.strokeStyle = '#153e1a';
+                jCtx.lineWidth = 3;
+                jCtx.beginPath(); jCtx.moveTo(0,0); jCtx.quadraticCurveTo(-10, 40, -5, 80); jCtx.stroke();
+                let colores = ['#80002c', '#ff2a6d', '#ff65a3', '#ffb3d1'];
+                for(let r = 4; r > 0; r--) {
+                    jCtx.fillStyle = colores[4-r];
+                    for(let i=0; i<6; i++) {
+                        jCtx.beginPath();
+                        jCtx.arc(Math.cos(i)*r*3, Math.sin(i)*r*3, r*4, 0, Math.PI*2);
+                        jCtx.fill();
+                    }
+                }
+            } else if (tipo === 'lirio') {
+                jCtx.shadowColor = '#a855f7';
+                jCtx.strokeStyle = '#1b4720';
+                jCtx.lineWidth = 2.5;
+                jCtx.beginPath(); jCtx.moveTo(0,0); jCtx.lineTo(0, 90); jCtx.stroke();
+                jCtx.fillStyle = '#f3e8ff';
+                for(let i=0; i<6; i++) {
+                    jCtx.save();
+                    jCtx.rotate((i * Math.PI) / 3);
+                    jCtx.beginPath();
+                    jCtx.moveTo(0,0);
+                    jCtx.quadraticCurveTo(-8, -25, 0, -40);
+                    jCtx.quadraticCurveTo(8, -25, 0, 0);
+                    jCtx.fill();
+                    jCtx.restore();
+                }
+                jCtx.fillStyle = '#fbbf24';
+                jCtx.beginPath(); jCtx.arc(0,0, 5, 0, Math.PI*2); jCtx.fill();
+            } else if (tipo === 'girasol_neon') {
+                jCtx.shadowColor = '#eab308';
+                jCtx.strokeStyle = '#153e1a';
+                jCtx.lineWidth = 3;
+                jCtx.beginPath(); jCtx.moveTo(0,0); jCtx.quadraticCurveTo(5, 30, 0, 85); jCtx.stroke();
+                jCtx.fillStyle = '#fef08a';
+                for(let i=0; i<12; i++) {
+                    jCtx.save();
+                    jCtx.rotate((i * Math.PI) / 6);
+                    jCtx.beginPath();
+                    jCtx.ellipse(0, -18, 5, 15, 0, 0, Math.PI*2);
+                    jCtx.fill();
+                    jCtx.restore();
+                }
+                jCtx.fillStyle = '#451a03';
+                jCtx.beginPath(); jCtx.arc(0, 0, 10, 0, Math.PI*2); jCtx.fill();
+            } else if (tipo === 'magica_azul') {
+                jCtx.shadowColor = '#00ffff';
+                jCtx.strokeStyle = '#0d2b45';
+                jCtx.lineWidth = 3;
+                jCtx.beginPath(); jCtx.moveTo(0,0); jCtx.quadraticCurveTo(-15, 35, 0, 90); jCtx.stroke();
+                jCtx.fillStyle = '#00ffff';
+                for(let i=0; i<8; i++) {
+                    jCtx.save();
+                    jCtx.rotate((i * Math.PI) / 4);
+                    jCtx.beginPath();
+                    jCtx.moveTo(0,0);
+                    jCtx.lineTo(-10, -25);
+                    jCtx.lineTo(0, -35);
+                    jCtx.lineTo(10, -25);
+                    jCtx.closePath();
+                    jCtx.fill();
+                    jCtx.restore();
+                }
+                jCtx.fillStyle = '#ffffff';
+                jCtx.beginPath(); jCtx.arc(0, 0, 6, 0, Math.PI*2); jCtx.fill();
+            } else {
+                jCtx.shadowColor = '#ff00ff';
+                jCtx.strokeStyle = '#220022';
+                jCtx.lineWidth = 2;
+                jCtx.beginPath(); jCtx.moveTo(0,0); jCtx.lineTo(0, 70); jCtx.stroke();
+                jCtx.fillStyle = '#ff77ff';
+                for(let i=0; i<5; i++) {
+                    jCtx.beginPath();
+                    jCtx.arc(Math.cos(i * 1.25)*10, Math.sin(i * 1.25)*10, 12, 0, Math.PI*2);
+                    jCtx.fill();
+                }
+            }
+            jCtx.restore();
+        }
+
+        function animarJardin() {
+            jardinAnimacionId = requestAnimationFrame(animarJardin);
+            
+            let gradienteFondo = jCtx.createLinearGradient(0, 0, 0, jardinCanvas.height);
+            gradienteFondo.addColorStop(0, '#04010a');
+            gradienteFondo.addColorStop(0.7, '#110524');
+            gradienteFondo.addColorStop(1, '#000000');
+            jCtx.fillStyle = gradienteFondo;
+            jCtx.fillRect(0, 0, jardinCanvas.width, jardinCanvas.height);
+
+            // Luciernagas
+            for(let l of luciernagas) {
+                l.fase += l.v;
+                l.y -= 0.25;
+                l.x += Math.sin(l.fase * 0.05) * 0.4;
+                if(l.y < -10) l.y = jardinCanvas.height + 10;
+                if(l.x < -10) l.x = jardinCanvas.width + 10;
+                if(l.x > jardinCanvas.width + 10) l.x = -10;
+
+                jCtx.save();
+                jCtx.shadowBlur = 12;
+                jCtx.shadowColor = '#ccff00';
+                jCtx.fillStyle = `rgba(220, 255, 50, ${Math.sin(l.fase) * 0.4 + 0.6})`;
+                jCtx.beginPath();
+                jCtx.arc(l.x, l.y, l.r, 0, Math.PI * 2);
+                jCtx.fill();
+                jCtx.restore();
+            }
+
+            // Flores
+            for(let flor of listaFloresDinamicas) {
+                flor.faseViento += flor.velViento;
+                let oscilacion = Math.sin(flor.faseViento);
+                let realX = flor.xProp * jardinCanvas.width;
+                let realY = flor.yProp * jardinCanvas.height;
+                dibujarFlorEstructura(realX, realY - 60, flor.tipo, flor.escala, oscilacion);
+            }
+        }
+
+        // --- 6. CARTA DEFINIDA DE ORO ---
+        const mensajeCartaDefinida = "Desde el primer instante en que cruzamos palabras, algo en mi entorno cambió por completo. Este sitio web es una pequeña muestra digital del infinito universo que creas dentro de mí.\n\nEscribir líneas de código es predecible, pero lo que siento cuando estás cerca rompe todo esquema lógico. Eres mi sinfonía perfecta, la constante que estabas buscando mi ecuación azarosa. Me encantas, sin condiciones y con todas tus bellas facetas.";
+        let indexLetraDefinida = 0;
+
+        function escribirCartaDefinida() {
+            if (indexLetraDefinida < mensajeCartaDefinida.length) {
+                document.getElementById("textoCartaDefinida").textContent += mensajeCartaDefinida.charAt(indexLetraDefinida);
+                indexLetraDefinida++;
+                timerCartaDefinida = setTimeout(escribirCartaDefinida, esMovil ? 40 : 50);
+            } else {
+                document.getElementById("cursorCartaDefinida").style.display = "none";
+                document.getElementById("firmaCartaDefinida").style.display = "block";
+            }
+        }
+
+        // --- 7. LÓGICA DE LA LUNA MEJORADA ---
+        const lunaCanvas = document.getElementById('lunaCanvas');
+        const lCtx = lunaCanvas.getContext('2d');
+        const estrellasLuna = [];
+        const meteoros = [];
+
+        function generarElementosLuna() {
+            estrellasLuna.length = 0;
+            meteoros.length = 0;
+            const totalEstrellas = esMovil ? 80 : 200;
+            for(let i = 0; i < totalEstrellas; i++) {
+                estrellasLuna.push({
+                    x: Math.random() * lunaCanvas.width,
+                    y: Math.random() * lunaCanvas.height,
+                    size: Math.random() * 1.5,
+                    brillo: Math.random(),
+                    vel: 0.01 + Math.random() * 0.02
+                });
+            }
+        }
+
+        function lanzarMeteoro() {
+            if(meteoros.length < 2 && Math.random() < 0.015) {
+                meteoros.push({
+                    x: Math.random() * lunaCanvas.width,
+                    y: -20,
+                    length: 40 + Math.random() * 50,
+                    speed: 8 + Math.random() * 6,
+                    alpha: 1
+                });
+            }
+        }
+
+        function animarLuna() {
+            lunaAnimacionId = requestAnimationFrame(animarLuna);
+            
+            lCtx.fillStyle = 'rgba(10, 18, 36, 0.3)';
+            lCtx.fillRect(0, 0, lunaCanvas.width, lunaCanvas.height);
+
+            // Estrellas de fondo
+            for(let est of estrellasLuna) {
+                est.brillo += est.vel;
+                if(est.brillo > 1 || est.brillo < 0.1) est.vel = -est.vel;
+                lCtx.fillStyle = `rgba(255, 255, 255, ${Math.abs(est.brillo)})`;
+                lCtx.beginPath();
+                lCtx.arc(est.x, est.y, est.size, 0, Math.PI * 2);
+                lCtx.fill();
+            }
+
+            // Meteoros / Estrellas fugaces
+             lanzarMeteoro();
+            for(let i = meteoros.length - 1; i >= 0; i--) {
+                let m = meteoros[i];
+                m.x -= m.speed;
+                m.y += m.speed;
+                m.alpha -= 0.02;
+
+                if(m.alpha <= 0 || m.x < -100 || m.y > lunaCanvas.height + 10) {
+                    meteoros.splice(i, 1);
+                    continue;
+                }
+
+                lCtx.save();
+                let grad = lCtx.createLinearGradient(m.x, m.y, m.x + m.length, m.y - m.length);
+                grad.addColorStop(0, `rgba(255, 255, 255, ${m.alpha})`);
+                grad.addColorStop(1, 'rgba(0, 191, 255, 0)');
+                lCtx.strokeStyle = grad;
+                lCtx.lineWidth = 2;
+                lCtx.beginPath();
+                lCtx.moveTo(m.x, m.y);
+                lCtx.lineTo(m.x + m.length, m.y - m.length);
+                lCtx.stroke();
+                lCtx.restore();
+            }
+
+            // Dibujo de la Luna Mágica con Resplandor Girasol/Neon
+            let cx = lunaCanvas.width * 0.5;
+            let cy = lunaCanvas.height * 0.42;
+            let rLuna = esMovil ? 65 : 100;
+
+            lCtx.save();
+            lCtx.shadowBlur = esMovil ? 25 : 60;
+            lCtx.shadowColor = 'rgba(255, 255, 255, 0.4)';
+            
+            // Capa base Luna Completa (Brillo Intrinseco)
+            let gradLuna = lCtx.createRadialGradient(cx - rLuna*0.2, cy - rLuna*0.2, rLuna*0.2, cx, cy, rLuna);
+            gradLuna.addColorStop(0, '#ffffff');
+            gradLuna.addColorStop(0.8, '#e6f2ff');
+            gradLuna.addColorStop(1, '#adcce6');
+            
+            lCtx.fillStyle = gradLuna;
+            lCtx.beginPath();
+            lCtx.arc(cx, cy, rLuna, 0, Math.PI * 2);
+            lCtx.fill();
+            lCtx.restore();
+
+            // Sombra interna para definir la hermosa Luna Creciente Estilizada
+            lCtx.save();
+            lCtx.fillStyle = 'rgba(10, 18, 36, 0.93)';
+            lCtx.beginPath();
+            lCtx.arc(cx + (rLuna * 0.35), cy - (rLuna * 0.15), rLuna * 0.95, 0, Math.PI * 2);
+            lCtx.fill();
+            lCtx.restore();
+        }
+
+        // --- AJUSTE DINÁMICO DE VENTANA ---
+        window.addEventListener('resize', () => {
+            if (!document.getElementById('pantalla-matrix').classList.contains('oculto')) {
+                ajustarMatrixCanvas();
+            }
+        });
+    </script>
+</body>
+</html>
